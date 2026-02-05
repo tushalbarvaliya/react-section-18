@@ -1,6 +1,52 @@
+import { useActionState } from 'react'
+import {isEmail,hasMinLength,isEqualToOtherValue,isNotEmpty} from '../util/validation'
+
 export default function Signup() {
+  function signupAction(prevData,formData){
+    const email = formData.get('email')
+    const password = formData.get('password')
+    const confirmPassword = formData.get('confirm-password')
+    const firstName =formData.get('first-name')
+    const lastName = formData.get('last-name')
+    const role = formData.get('role')
+    const acquisition = formData.getAll('acquisition')
+    const turms = formData.get('turms')
+    // console.log({email,password,confirmPassword,firstName,lastName,role,acquisition,turms});
+    
+    const errors=[]
+    if(!isEmail(email)){
+      errors.push('Please Enter a valid Email address')
+    }
+    if(!hasMinLength(password,8)){
+      errors.push('password length should be greater then 8')
+    }
+    if(!isEqualToOtherValue(password,confirmPassword)){
+      errors.push('password and confirm password does not match')
+    }
+    if(!isNotEmpty(firstName) || !isNotEmpty(lastName)){
+      errors.push('please enter first name and last name')
+    }
+    if(!isNotEmpty('role')){
+      errors.push('please selecte your role')
+    }
+    if(acquisition.length===0){
+      errors.push('please select acquisition chanell')
+    }
+    if(!turms){
+      errors.push('you must have to accept trums and conditions')
+    }
+
+    if(errors){
+      return {errors}
+    }
+    else{
+      return {errors:null}
+    }
+  }
+
+  const [formState,formAction] = useActionState(signupAction,{errors:null,})
   return (
-    <form>
+    <form action={formAction}>
       <h2>Welcome on board!</h2>
       <p>We just need a little bit of data from you to get you started 🚀</p>
 
@@ -84,7 +130,12 @@ export default function Signup() {
           agree to the terms and conditions
         </label>
       </div>
-
+        {console.log(formState)}
+        {formState.errors && <ul className='error'>
+          {formState.errors.map((error)=>{
+            return <li key={error}>{error}</li>
+          })}
+        </ul> }
       <p className="form-actions">
         <button type="reset" className="button button-flat">
           Reset
