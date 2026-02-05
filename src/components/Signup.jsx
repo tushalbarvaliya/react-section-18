@@ -1,50 +1,68 @@
-import { useActionState } from 'react'
-import {isEmail,hasMinLength,isEqualToOtherValue,isNotEmpty} from '../util/validation'
+import { useActionState } from "react";
+import {
+  isEmail,
+  hasMinLength,
+  isEqualToOtherValue,
+  isNotEmpty,
+} from "../util/validation";
 
 export default function Signup() {
-  function signupAction(prevData,formData){
-    const email = formData.get('email')
-    const password = formData.get('password')
-    const confirmPassword = formData.get('confirm-password')
-    const firstName =formData.get('first-name')
-    const lastName = formData.get('last-name')
-    const role = formData.get('role')
-    const acquisition = formData.getAll('acquisition')
-    const turms = formData.get('turms')
+  function signupAction(prevData, formData) {
+    const email = formData.get("email");
+    const password = formData.get("password");
+    const confirmPassword = formData.get("confirm-password");
+    const firstName = formData.get("first-name");
+    const lastName = formData.get("last-name");
+    const role = formData.get("role");
+    const acquisition = formData.getAll("acquisition");
+    const terms = formData.get("terms");
     // console.log({email,password,confirmPassword,firstName,lastName,role,acquisition,turms});
-    
-    const errors=[]
-    if(!isEmail(email)){
-      errors.push('Please Enter a valid Email address')
+
+    const errors = [];
+    if (!isEmail(email)) {
+      errors.push("Please Enter a valid Email address");
     }
-    if(!hasMinLength(password,8)){
-      errors.push('password length should be greater then 8')
+    if (!hasMinLength(password, 8)) {
+      errors.push("password length should be greater then 8");
     }
-    if(!isEqualToOtherValue(password,confirmPassword)){
-      errors.push('password and confirm password does not match')
+    if (!isEqualToOtherValue(password, confirmPassword)) {
+      errors.push("password and confirm password does not match");
     }
-    if(!isNotEmpty(firstName) || !isNotEmpty(lastName)){
-      errors.push('please enter first name and last name')
+    if (!isNotEmpty(firstName) || !isNotEmpty(lastName)) {
+      errors.push("please enter first name and last name");
     }
-    if(!isNotEmpty('role')){
-      errors.push('please selecte your role')
+    if (!isNotEmpty("role")) {
+      errors.push("please selecte your role");
     }
-    if(acquisition.length===0){
-      errors.push('please select acquisition chanell')
+    if (acquisition.length === 0) {
+      errors.push("please select acquisition chanell");
     }
-    if(!turms){
-      errors.push('you must have to accept trums and conditions')
+    if (!terms) {
+      errors.push("you must have to accept trums and conditions");
     }
 
-    if(errors){
-      return {errors}
-    }
-    else{
-      return {errors:null}
+    if (errors.length > 0) {
+      return {
+        errors,
+        enteredValue: {
+          email,
+          password,
+          confirmPassword,
+          firstName,
+          lastName,
+          role,
+          acquisition,
+          terms,
+        },
+      };
+    } else {
+      return { errors: null };
     }
   }
 
-  const [formState,formAction] = useActionState(signupAction,{errors:null,})
+  const [formState, formAction] = useActionState(signupAction, {
+    errors: null,
+  });
   return (
     <form action={formAction}>
       <h2>Welcome on board!</h2>
@@ -52,13 +70,13 @@ export default function Signup() {
 
       <div className="control">
         <label htmlFor="email">Email</label>
-        <input id="email" type="email" name="email" />
+        <input id="email" type="email" name="email" defaultValue={formState.enteredValue?.email}/>
       </div>
 
       <div className="control-row">
         <div className="control">
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" name="password" />
+          <input id="password" type="password" name="password" defaultValue={formState.enteredValue?.password}/>
         </div>
 
         <div className="control">
@@ -67,6 +85,7 @@ export default function Signup() {
             id="confirm-password"
             type="password"
             name="confirm-password"
+            defaultValue={formState.enteredValue?.confirmPassword}
           />
         </div>
       </div>
@@ -76,18 +95,25 @@ export default function Signup() {
       <div className="control-row">
         <div className="control">
           <label htmlFor="first-name">First Name</label>
-          <input type="text" id="first-name" name="first-name" />
+          <input type="text" id="first-name" name="first-name" 
+          defaultValue={formState.enteredValue?.firstName}
+          />
         </div>
 
         <div className="control">
           <label htmlFor="last-name">Last Name</label>
-          <input type="text" id="last-name" name="last-name" />
+          <input type="text" id="last-name" name="last-name"
+          defaultValue={formState.enteredValue?.lastName}
+          />
         </div>
       </div>
 
       <div className="control">
         <label htmlFor="phone">What best describes your role?</label>
-        <select id="role" name="role">
+        <select id="role" name="role" 
+        // defaultValue={formState.enteredValue?.role??'student'}
+        defaultValue={formState.enteredValue?.role ?? "student"}
+        >
           <option value="student">Student</option>
           <option value="teacher">Teacher</option>
           <option value="employee">Employee</option>
@@ -104,6 +130,7 @@ export default function Signup() {
             id="google"
             name="acquisition"
             value="google"
+            defaultChecked={formState.enteredValue?.acquisition.includes("google")}
           />
           <label htmlFor="google">Google</label>
         </div>
@@ -114,28 +141,31 @@ export default function Signup() {
             id="friend"
             name="acquisition"
             value="friend"
+            defaultChecked={formState.enteredValue?.acquisition.includes("friend")}
           />
           <label htmlFor="friend">Referred by friend</label>
         </div>
 
         <div className="control">
-          <input type="checkbox" id="other" name="acquisition" value="other" />
+          <input type="checkbox" id="other" name="acquisition" value="other" defaultChecked={formState.enteredValue?.acquisition.includes("other")}/>
           <label htmlFor="other">Other</label>
         </div>
       </fieldset>
 
       <div className="control">
         <label htmlFor="terms-and-conditions">
-          <input type="checkbox" id="terms-and-conditions" name="terms" />I
-          agree to the terms and conditions
+          <input type="checkbox" id="terms-and-conditions" name="terms" defaultChecked={formState.enteredValue?.terms ??false}/>
+          I agree to the terms and conditions
         </label>
       </div>
-        {console.log(formState)}
-        {formState.errors && <ul className='error'>
-          {formState.errors.map((error)=>{
-            return <li key={error}>{error}</li>
+      {console.log(formState)}
+      {formState.errors && (
+        <ul className="error">
+          {formState.errors.map((error) => {
+            return <li key={error}>{error}</li>;
           })}
-        </ul> }
+        </ul>
+      )}
       <p className="form-actions">
         <button type="reset" className="button button-flat">
           Reset
